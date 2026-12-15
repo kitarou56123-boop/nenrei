@@ -11,8 +11,7 @@
 <meta name="claude:search" content="大正10年から今年までの年齢早見表。西暦・和暦・干支・今年の年齢が一覧で見られ、年が変わると自動で翌年の年齢に切り替わる。新聞の年齢早見表のような紺色の見出しで、罫線つきの細い行の表。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1a1a1a,#eee);--line:light-dark(#bbb,#444);--age:light-dark(#f8eef8,#2e2430);--head:light-dark(#1f2f5c,#2c4178);--soft:light-dark(#666,#aaa)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--line:#bbb;--age:#f8eef8;--head:#1f2f5c;--soft:#666}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans JP",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -41,7 +40,7 @@ nav button:active{background:#fff;color:var(--head)}
 <style>
 main{max-width:720px;margin:6px auto 40px;padding:0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{background:var(--head);color:#fff;padding:4px;font-size:13px}
+th{background:var(--head);color:#fff;padding:4px;font-size:13px;position:sticky;top:var(--hh,0px);z-index:1;border:1px solid #1f2f5c}
 td{border:1px solid var(--line);padding:3px 6px;line-height:1.35;vertical-align:middle}
 td.y{white-space:nowrap}
 td.w{font-size:14px}
@@ -83,6 +82,8 @@ function draw(){
   }
   document.getElementById('list').innerHTML=rows.join('');
 }
+const fit=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+fit();addEventListener('resize',fit);
 draw();
 setInterval(draw,60000);
 document.addEventListener('visibilitychange',draw);
@@ -90,7 +91,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
   const r=document.getElementById('y'+b.dataset.y);
   const h=document.querySelector('header').offsetHeight;
-  window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-h-30,behavior:'smooth'});
+  window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-h-60,behavior:'smooth'});
 }));
 }
 </script>
