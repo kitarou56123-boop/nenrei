@@ -20,14 +20,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans JP"
 <body>
 <style>
 header{background:var(--head);color:#fff;padding:10px 12px 8px;position:sticky;top:0;z-index:2}
-h1{margin:0;font-size:24px;line-height:1.1}
+h1{margin:0;font-size:24px;line-height:1.1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#now{font-size:16px;font-weight:700;white-space:nowrap}
 nav{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 nav button{flex:1;min-height:32px;padding:2px 0;font:700 14px "Noto Sans JP",sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:8px}
 nav button:active{background:#fff;color:var(--head)}
 .note{max-width:720px;margin:6px auto 0;padding:0 10px;color:var(--soft);font-size:13px}
 </style>
 <header>
-  <h1>年齢早見表</h1>
+  <h1>年齢早見表<span id="now"></span></h1>
   <nav>
     <button data-y="1921">大正</button>
     <button data-y="1926">昭和</button>
@@ -75,6 +76,7 @@ function draw(){
   const cy=new Date().getFullYear();
   if(cy===shown)return;
   shown=cy;
+  document.getElementById('now').textContent=cy+'年　'+wareki(cy).split('/').pop()+'　'+eto(cy);
   const rows=[];
   for(let y=1921;y<=cy;y++){
     const era=[1926,1989,2019].includes(y);
