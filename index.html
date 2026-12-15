@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年齢早見表</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f2f5c">
+<meta name="claude:search" content="大正10年から今年までの年齢早見表。西暦・和暦・干支・今年の年齢が一覧で見られ、年が変わると自動で翌年の年齢に切り替わる。新聞の年齢早見表のような紺色の見出しで、罫線つきの細い行の表。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1a1a1a,#eee);--line:light-dark(#bbb,#444);--age:light-dark(#f8eef8,#2e2430);--head:light-dark(#1f2f5c,#2c4178);--soft:light-dark(#666,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans JP",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff;padding:10px 12px 8px;position:sticky;top:0;z-index:2}
+h1{margin:0;font-size:24px;line-height:1.1}
+nav{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+nav button{flex:1;min-height:32px;padding:2px 0;font:700 14px "Noto Sans JP",sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:8px}
+nav button:active{background:#fff;color:var(--head)}
+.note{max-width:720px;margin:6px auto 0;padding:0 10px;color:var(--soft);font-size:13px}
+</style>
+<header>
+  <h1>年齢早見表</h1>
+  <nav>
+    <button data-y="1921">大正</button>
+    <button data-y="1926">昭和</button>
+    <button data-y="1989">平成</button>
+    <button data-y="2019">令和</button>
+  </nav>
+</header>
+<p class="note">年齢は、今年の誕生日を迎えた後の年齢です（誕生日前は1歳引いてください）。</p>
+
+<style>
+main{max-width:720px;margin:6px auto 40px;padding:0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--head);color:#fff;padding:4px;font-size:13px}
+td{border:1px solid var(--line);padding:3px 6px;line-height:1.35;vertical-align:middle}
+td.y{white-space:nowrap}
+td.w{font-size:14px}
+td.e{text-align:center;white-space:nowrap}
+td.a{background:var(--age);text-align:right;font-weight:700;white-space:nowrap}
+tr.era td{border-top:3px solid var(--head)}
+tr.me td{outline:none}
+</style>
+<main>
+  <table>
+    <thead><tr><th>西暦</th><th>和暦</th><th>干支</th><th>年齢</th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+</main>
+
+<script>
+{
+const ETO=['ねずみ','うし','とら','うさぎ','たつ','へび','うま','ひつじ','さる','とり','いぬ','いのしし'];
+const eraName=n=>n===1?'元年':n+'年';
+function wareki(y){
+  if(y===1926)return'大正15年/昭和元年';
+  if(y===1989)return'昭和64年/平成元年';
+  if(y===2019)return'平成31年/令和元年';
+  if(y>=2019)return'令和'+eraName(y-2018);
+  if(y>=1989)return'平成'+eraName(y-1988);
+  if(y>=1926)return'昭和'+eraName(y-1925);
+  return'大正'+eraName(y-1911);
+}
+const eto=y=>ETO[((y-4)%12+12)%12];
+let shown=0;
+function draw(){
+  const cy=new Date().getFullYear();
+  if(cy===shown)return;
+  shown=cy;
+  const rows=[];
+  for(let y=1921;y<=cy;y++){
+    const era=[1926,1989,2019].includes(y);
+    rows.push('<tr id="y'+y+'"'+(era?' class="era"':'')+'><td class="y">'+y+'年</td><td class="w">'+wareki(y)+'</td><td class="e">'+eto(y)+'</td><td class="a">'+(cy-y)+'歳</td></tr>');
+  }
+  document.getElementById('list').innerHTML=rows.join('');
+}
+draw();
+setInterval(draw,60000);
+document.addEventListener('visibilitychange',draw);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  const r=document.getElementById('y'+b.dataset.y);
+  const h=document.querySelector('header').offsetHeight;
+  window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-h-30,behavior:'smooth'});
+}));
+}
+</script>
+</body>
+</html>
