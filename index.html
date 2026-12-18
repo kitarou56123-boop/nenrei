@@ -41,7 +41,8 @@ nav button:active{background:#fff;color:var(--head)}
 <style>
 main{max-width:720px;margin:6px auto 40px;padding:0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{background:var(--head);color:#fff;padding:4px;font-size:13px;position:sticky;top:var(--hh,0px);z-index:1;border:1px solid #6e4c2f;border-left:2px solid #fff;border-right:2px solid #fff}
+th{background:var(--head);color:#fff;padding:4px;font-size:13px;position:sticky;top:var(--hh,0px);z-index:1;border:0;box-shadow:inset -2px 0 #fff}
+th:last-child{box-shadow:none}
 td{background:#fff;border:1px solid var(--line);padding:3px 6px;line-height:1.35;vertical-align:middle}
 td.y{white-space:nowrap}
 td.w{font-size:14px}
