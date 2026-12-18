@@ -36,13 +36,13 @@ nav button:active{background:#fff;color:var(--head)}
     <button data-y="2019">令和</button>
   </nav>
 </header>
-<p class="note">年齢は、今年の誕生日を迎えた後の年齢です（誕生日前は1歳引いてください）。</p>
+<p class="note">年齢は、今年の誕生日を迎えた後の年齢です（誕生日前は1歳引いてください）。行をタップすると、ほかの元号で何年にあたるかが出ます。</p>
 
 <style>
 main{max-width:720px;margin:6px auto 40px;padding:0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{background:#a85a3e;color:#fff;padding:4px;font-size:13px;position:sticky;top:var(--hh,0px);z-index:1;border:0}
-td{background:#fff;border:1px solid var(--line);padding:3px 6px;line-height:1.35;vertical-align:middle}
+td{cursor:pointer;background:#fff;border:1px solid var(--line);padding:3px 6px;line-height:1.35;vertical-align:middle}
 td.y{white-space:nowrap}
 td.w{font-size:14px}
 td.e{text-align:center;white-space:nowrap}
@@ -56,6 +56,16 @@ tr.me td{outline:none}
     <tbody id="list"></tbody>
   </table>
 </main>
+<style>
+tr.sel td{background:#ffe9a8}
+#pop{position:fixed;left:8px;right:8px;bottom:12px;background:#fff;border:3px solid var(--head);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;z-index:5;max-width:704px;margin:auto}
+#pop.on{display:block}
+#pt{margin:0 0 6px;font-weight:700;font-size:17px;color:var(--head)}
+#pl{margin:0;padding:0;list-style:none;font-size:18px}
+#pl li{padding:3px 0;border-top:1px dashed var(--line)}
+#px{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;font-size:24px;color:var(--soft)}
+</style>
+<div id="pop"><button id="px" aria-label="閉じる">×</button><p id="pt"></p><ul id="pl"></ul></div>
 
 <script>
 {
@@ -80,7 +90,7 @@ function draw(){
   const rows=[];
   for(let y=1921;y<=cy;y++){
     const era=[1926,1989,2019].includes(y);
-    rows.push('<tr id="y'+y+'"'+(era?' class="era"':'')+'><td class="y">'+y+'年</td><td class="w">'+wareki(y)+'</td><td class="e">'+eto(y)+'</td><td class="a">'+(cy-y)+'歳</td></tr>');
+    rows.push('<tr data-y="'+y+'" id="y'+y+'"'+(era?' class="era"':'')+'><td class="y">'+y+'年</td><td class="w">'+wareki(y)+'</td><td class="e">'+eto(y)+'</td><td class="a">'+(cy-y)+'歳</td></tr>');
   }
   document.getElementById('list').innerHTML=rows.join('');
 }
@@ -90,6 +100,19 @@ draw();
 setInterval(draw,60000);
 document.addEventListener('visibilitychange',draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const ERAS=[['大正',1911],['昭和',1925],['平成',1988],['令和',2018]];
+const pop=document.getElementById('pop');
+document.getElementById('list').addEventListener('click',ev=>{
+  const tr=ev.target.closest('tr');if(!tr)return;
+  const y=+tr.dataset.y,own=wareki(y);
+  document.querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');
+  document.getElementById('pt').textContent=y+'年（'+own+'）は';
+  const li=ERAS.filter(([n,b])=>y-b>=1&&!own.includes(n)).map(([n,b])=>'<li>'+n+(y-b)+'年</li>');
+  document.getElementById('pl').innerHTML=li.length?li.join(''):'<li>ほかの元号では数えられません</li>';
+  pop.classList.add('on');
+});
+document.getElementById('px').addEventListener('click',()=>{pop.classList.remove('on');document.querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'))});
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
   const r=document.getElementById('y'+b.dataset.y);
   const h=document.querySelector('header').offsetHeight;
